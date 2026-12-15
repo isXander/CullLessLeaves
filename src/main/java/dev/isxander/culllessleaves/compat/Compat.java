@@ -1,13 +1,13 @@
 package dev.isxander.culllessleaves.compat;
 
-import dev.isxander.culllessleaves.compat.sodium.SodiumCompat;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
 public class Compat {
-    public static final boolean SODIUM = FabricLoader.getInstance().isModLoaded("sodium");
-
+    /**
+     * Minecraft 26.x replaced the fancy/fast graphics modes with a "Cutout Leaves" option,
+     * which Sodium's leaves quality setting also controls.
+     */
     public static boolean isFancyLeaves() {
-        return SODIUM ? SodiumCompat.isFancyLeaves() : Minecraft.useFancyGraphics();
+        return Minecraft.getInstance().options.cutoutLeaves().get();
     }
 }

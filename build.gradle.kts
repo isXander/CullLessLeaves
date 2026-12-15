@@ -4,12 +4,12 @@ plugins {
     id("me.modmuss50.mod-publish-plugin") version "0.6.1+"
     `maven-publish`
 
-    id("fabric-loom")
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
 }
 
 group = "dev.isxander"
 val versionWithoutMC = property("modVersion")!!.toString()
-version = "$versionWithoutMC+${stonecutter.current.project}"
+version = "$versionWithoutMC+${property("mcVersion")}"
 val isAlpha = "alpha" in version.toString()
 val isBeta = "beta" in version.toString()
 base.archivesName.set(property("modName").toString())
@@ -25,18 +25,26 @@ repositories {
 }
 
 val mcVersion = property("mcVersion")!!.toString()
-val mcSemverVersion = stonecutter.current.version
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "cull-less-leaves-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
-    mappings(loom.officialMojangMappings())
 
-    modImplementation("net.fabricmc:fabric-loader:${property("deps.fabricLoader")}")
+    implementation("net.fabricmc:fabric-loader:${property("deps.fabricLoader")}")
 
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fapi")}")
-    modImplementation("maven.modrinth:sodium:${property("deps.sodium")}")
-    modImplementation("dev.isxander:yet-another-config-lib:${property("deps.yacl")}")
-    modImplementation("com.terraformersmc:modmenu:${property("deps.modMenu")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fapi")}")
+    implementation("maven.modrinth:sodium:${property("deps.sodium")}")
+    implementation("dev.isxander:yet-another-config-lib:${property("deps.yacl")}")
+    implementation("com.terraformersmc:modmenu:${property("deps.modMenu")}")
 }
 
 tasks {
@@ -68,8 +76,8 @@ tasks {
 java {
     withSourcesJar()
 
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.withType<JavaCompile> {
@@ -82,13 +90,11 @@ publishMods {
             .takeIf { it.exists() }
             ?.readText()
             ?.replace("{version}", versionWithoutMC)
-            ?.replace("{targets}", stonecutter.versions
-                .map { it.project }
-                .joinToString(separator = "\n") { "- $it" })
+            ?.replace("{targets}", "- $mcVersion")
             ?: "No changelog provided."
     changelog.set(modChangelog)
 
-    file.set(tasks.remapJar.get().archiveFile)
+    file.set(tasks.jar.get().archiveFile)
 
     type.set(
         when {
@@ -173,7 +179,7 @@ publishing {
     }
 }
 
-tasks.create("releaseModVersion") {
+tasks.register("releaseModVersion") {
     dependsOn("publishMods")
     dependsOn("publish")
 }
