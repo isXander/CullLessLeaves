@@ -25,7 +25,7 @@ public class CullLessLeaves implements ClientModInitializer {
     public static boolean shouldCullSide(int depth, BlockGetter view, BlockPos pos, Direction facing, Function<Block, Boolean> blockCheck) {
         float rejectionChance = getConfig().randomRejection;
 
-        Vec3i vec = facing.getNormal();
+        Vec3i vec = facing.getStep();
         boolean cull = true;
 
         boolean outerBlock = false;

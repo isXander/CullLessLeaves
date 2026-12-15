@@ -20,6 +20,9 @@
     ],
     "modmenu": [
       "dev.isxander.culllessleaves.compat.modmenu.ModMenuCompat"
+    ],
+    "sodium:config_api_user": [
+      "dev.isxander.culllessleaves.compat.sodium.CLLSodiumOptions"
     ]
   },
   "mixins": [
@@ -27,11 +30,11 @@
   ],
   "icon": "cull-less-leaves.png",
   "depends": {
-    "fabricloader": ">=0.15.0",
+    "fabricloader": ">=0.20.1",
     "minecraft": "${mc}",
-    "java": ">=17",
-    "yet_another_config_lib_v3": ">=3.4.0",
+    "java": ">=25",
+    "yet_another_config_lib_v3": ">=3.9.0",
     "fabric-api": "${fapi}",
-    "sodium": "<0.6"
+    "sodium": ">=0.9"
   }
 }
